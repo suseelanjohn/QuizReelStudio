@@ -1,0 +1,7 @@
+package com.quizreel.studio
+import android.content.Context
+import android.graphics.*
+import android.view.View
+class NavGlyph(context:Context,private val name:String,private val tint:Int):View(context){
+ override fun onDraw(canvas:Canvas){super.onDraw(canvas);canvas.save();canvas.scale(width/24f,height/24f);val p=Paint(3).apply{color=tint;style=Paint.Style.STROKE;strokeWidth=1.8f;strokeJoin=Paint.Join.ROUND;strokeCap=Paint.Cap.ROUND};fun line(x:Float,y:Float,a:Float,b:Float){canvas.drawLine(x,y,a,b,p)};when(name){"Home"->{val path=Path().apply{moveTo(3f,11f);lineTo(12f,3f);lineTo(21f,11f);lineTo(19f,11f);lineTo(19f,21f);lineTo(5f,21f);lineTo(5f,11f);close()};canvas.drawPath(path,p);canvas.drawRect(10f,15f,14f,21f,p)};"Bank"->{canvas.drawOval(4f,3f,20f,9f,p);line(4f,6f,4f,18f);line(20f,6f,20f,18f);canvas.drawArc(4f,15f,20f,21f,0f,180f,false,p);canvas.drawArc(4f,9f,20f,15f,0f,180f,false,p)};"Studio"->{canvas.drawRoundRect(3f,7f,21f,21f,2f,2f,p);line(3f,11f,21f,11f);line(3f,7f,19f,2f);line(10f,14f,15f,16f);line(15f,16f,10f,19f);line(10f,19f,10f,14f)};"Templates"->{canvas.drawRoundRect(3f,3f,10f,10f,1f,1f,p);canvas.drawRoundRect(14f,3f,21f,10f,1f,1f,p);canvas.drawRoundRect(3f,14f,10f,21f,1f,1f,p);canvas.drawRoundRect(14f,14f,21f,21f,1f,1f,p)};"Library"->{canvas.drawRoundRect(3f,3f,21f,21f,2f,2f,p);line(7f,3f,7f,21f);line(17f,3f,17f,21f);for(y in listOf(8f,16f)){line(3f,y,7f,y);line(17f,y,21f,y)}};else->{canvas.drawCircle(12f,12f,8f,p);line(8f,12f,16f,12f)}};canvas.restore()}
+}
