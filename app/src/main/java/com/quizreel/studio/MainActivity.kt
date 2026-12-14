@@ -29,7 +29,7 @@ class MainActivity: Activity() {
   tts=TextToSpeech(this){ready=it==TextToSpeech.SUCCESS}
   val prefs=getSharedPreferences("bank",0)
   runCatching { val a=JSONArray(prefs.getString("questions","[]")); for(i in 0 until a.length()){val o=a.getJSONObject(i);val c=o.getJSONArray("choices");questions.add(Question(o.getString("text"),(0 until c.length()).map{c.getString(it)},o.getInt("answer"),o.getString("explanation")))}}
-  root=LinearLayout(this).apply{orientation=1;setPadding(32,48,32,48);setBackgroundColor(Color.rgb(15,23,42))}
+  root=LinearLayout(this).apply{orientation = LinearLayout.VERTICAL;setPadding(32,48,32,48);setBackgroundColor(Color.rgb(15,23,42))}
   setContentView(ScrollView(this).apply{addView(root)})
   fun label(s:String)=TextView(this).apply{text=s;textSize=18f;setTextColor(Color.WHITE);root.addView(this)}
   fun field(s:String)=EditText(this).apply{hint=s;setTextColor(Color.WHITE);setHintTextColor(Color.LTGRAY);root.addView(this)}
