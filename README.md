@@ -1,2 +1,5 @@
 # QuizReel Studio 3.0 preview
 Android Kotlin source, based on v2. Upload contents to GitHub repository root; run Android workflow. Existing default bank and export preferences retained. New banks, episode modes, six palettes, logo and animated opening, planner notes and queue status. EGL surface renderer retained; extractor flags explicitly mapped. No Android SDK available during preparation: compile, lint and real-device playback not verified. This is not the full eight-phase release: Compose redesign, Room, durable background queue/checkpoints, import, subtitles, publishing packages and comprehensive tests remain outstanding. Keep a backup before installing.
+
+## 3.1 UI update
+Native Android views retained to minimize build dependency changes. New card dashboard, bottom navigation, tablet rail, template preview in studio, centered animated splash and system bar insets. Existing storage keys and rendering engine retained. Build and device tests required; this is not the full Compose migration.
