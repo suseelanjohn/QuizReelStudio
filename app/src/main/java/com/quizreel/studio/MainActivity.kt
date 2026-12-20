@@ -1,7 +1,10 @@
 package com.quizreel.studio
 
+import android.Manifest
+import android.os.Build
 import android.os.Bundle
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.net.Uri
 import android.graphics.Bitmap
 import android.graphics.Canvas
@@ -33,6 +36,7 @@ data class Question(val text:String,val choices:List<String>,val answer:Int,val 
 class MainActivity:ComponentActivity(){
  private val prefs by lazy{getSharedPreferences("studio",0)}
  private val bankPrefs by lazy{getSharedPreferences("bank",0)}
+ private val notificationPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){}
  private var page by mutableStateOf("Home")
  private var bank by mutableStateOf("default")
  private val questions=mutableStateListOf<Question>()
@@ -49,7 +53,7 @@ class MainActivity:ComponentActivity(){
  private fun json(q:Question)=JSONObject().put("text",q.text).put("choices",JSONArray(q.choices)).put("answer",q.answer).put("explanation",q.explanation)
  private fun save(){bankPrefs.edit().putString(key(bank),JSONArray(questions.map{json(it)}).toString()).apply();revision++}
  private fun history()=JSONArray(prefs.getString("history","[]"))
- override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);load("default");appearance=prefs.getString("appearance","Dark")!!;style=prefs.getInt("theme",0).coerceIn(SocialDesign.names.indices);setContent{App()}}
+ override fun onCreate(savedInstanceState:Bundle?){super.onCreate(savedInstanceState);if(Build.VERSION.SDK_INT>=33&&checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)!=PackageManager.PERMISSION_GRANTED)notificationPermission.launch(Manifest.permission.POST_NOTIFICATIONS);load("default");appearance=prefs.getString("appearance","Dark")!!;style=prefs.getInt("theme",0).coerceIn(SocialDesign.names.indices);setContent{App()}}
  private fun go(p:String){if(p=="Editor")editing=-1;page=p;notice=""}
  @Composable private fun App(){val dark=appearance=="Dark"||appearance=="AMOLED"||(appearance=="System"&&isSystemInDarkTheme());val wide=LocalConfiguration.current.screenWidthDp>=700;val bg=if(appearance=="AMOLED")Color.Black else if(dark)Color(0xff0b0e14)else Color(0xfff5f6fa);val accent=Color(0xff7c3aed);MaterialTheme(colorScheme=if(dark)darkColorScheme(primary=Color(0xffa78bfa),background=bg,surface=Color(0xff171c27))else lightColorScheme(primary=accent,background=bg,surface=Color.White)){Scaffold(containerColor=bg,topBar={Row(Modifier.fillMaxWidth().padding(16.dp),verticalAlignment=Alignment.CenterVertically){Image(androidx.compose.ui.res.painterResource(R.drawable.logo),null,Modifier.size(40.dp));Column(Modifier.weight(1f).padding(start=12.dp)){Text("QuizReel Studio",fontSize=20.sp,fontWeight=FontWeight.Bold);Text("Education Creator Edition",fontSize=12.sp)};TextButton({go("Settings")}){Text("Settings")}}},bottomBar={if(!wide)NavigationBar{tabs.forEach{(n,g)->NavigationBarItem(selected=page==n,onClick={go(n)},icon={Text(g,fontSize=20.sp)},label={Text(if(n=="Bank")"Banks" else n,fontSize=11.sp)})}}}){pad->Row(Modifier.padding(pad).fillMaxSize()){if(wide)NavigationRail{tabs.forEach{(n,g)->NavigationRailItem(page==n,{go(n)},{Text(g)},label={Text(n)})}};Column(Modifier.weight(1f).padding(horizontal=16.dp)){if(notice.isNotEmpty())Text(notice,color=MaterialTheme.colorScheme.primary);when(page){"Home"->Column(Modifier.verticalScroll(rememberScrollState())){val r=revision;CreatorHome(!dark,wide,listOf(names().size,names().sumOf{JSONArray(bankPrefs.getString(key(it),"[]")).length()},history().length(),if(job.exists())1 else 0),bank,questions.size,::go)};"Bank"->Banks();"Editor"->Editor();"Templates"->Templates();"Studio"->Studio();"Settings"->Settings();"Import"->Import();"Queue"->Queue();"Library"->Library();else->Studio()}}}}}}
  private val tabs=listOf("Home" to "⌂","Bank" to "▤","Studio" to "▷","Templates" to "▧","Library" to "▣")
